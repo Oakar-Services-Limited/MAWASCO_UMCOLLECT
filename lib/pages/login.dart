@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:um_collect/pages/publiclogin.dart';
 import 'package:um_collect/pages/stafflogin.dart';
+import 'package:um_collect/pages/check_bill.dart';
 import 'package:um_collect/pages/login_options.dart';
 
 class Login extends StatefulWidget {
@@ -84,6 +85,22 @@ class _LoginState extends State<Login> {
                     padding: const EdgeInsets.symmetric(vertical: 32),
                     child: Column(
                       children: [
+                        LoginOption(
+                          title: 'Check Your Bill',
+                          description:
+                              'View previous and current readings and balances with your account number',
+                          icon: Icons.receipt_long_rounded,
+                          color: Colors.teal,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const CheckBill(),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
                         LoginOption(
                           title: 'Report an Incident',
                           description:

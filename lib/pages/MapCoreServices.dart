@@ -20,6 +20,7 @@ enum MapLayerType {
   masterMeters,
   washouts,
   kiosks,
+  hydrants,
   dormantMeters,
   sewerLines,
   manholes,
@@ -154,6 +155,7 @@ class _MapCoreServicesState extends State<MapCoreServices> {
     'Water Pipes',
     'Washouts',
     'Kiosks',
+    'Hydrants',
     'Dormant Meters',
     'Sewer Lines',
     'Manholes',
@@ -167,6 +169,7 @@ class _MapCoreServicesState extends State<MapCoreServices> {
     'Water Pipes': MapLayerType.waterPipes,
     'Washouts': MapLayerType.washouts,
     'Kiosks': MapLayerType.kiosks,
+    'Hydrants': MapLayerType.hydrants,
     'Dormant Meters': MapLayerType.dormantMeters,
     'Sewer Lines': MapLayerType.sewerLines,
     'Manholes': MapLayerType.manholes,
@@ -965,6 +968,9 @@ class _MapCoreServicesState extends State<MapCoreServices> {
       case MapLayerType.kiosks:
         return Uri.parse(
             '${base}wt/kiosks?limit=$limit&offset=0$layerFilter');
+      case MapLayerType.hydrants:
+        return Uri.parse(
+            '${base}wt/hydrants?limit=$limit&offset=0$layerFilter');
       case MapLayerType.dormantMeters:
         return Uri.parse(
             '${base}wt/dormant-customer-meters?limit=$limit&offset=0$layerFilter');
@@ -985,8 +991,16 @@ class _MapCoreServicesState extends State<MapCoreServices> {
     if (value.isEmpty) return '';
 
     final encodedValue = Uri.encodeQueryComponent(value);
-    final column = _selectedSearchColumn!;
+    final column = _apiQueryKeyForSearchColumn(type, _selectedSearchColumn!);
     return '&$column=$encodedValue';
+  }
+
+  /// Map UI search columns to the query keys each REST controller expects.
+  String _apiQueryKeyForSearchColumn(MapLayerType type, String column) {
+    if (type == MapLayerType.waterTanks && column == 'name') {
+      return 'tankName';
+    }
+    return column;
   }
 
   _MapFeature? _parseFeature(MapLayerType type, Map<String, dynamic> raw) {
@@ -1182,9 +1196,22 @@ class _MapCoreServicesState extends State<MapCoreServices> {
         return const [
           'name',
           'status',
+          'meterStatus',
           'zone',
           'route',
           'location',
+          'storageCapacity',
+        ];
+      case MapLayerType.hydrants:
+        return const [
+          'name',
+          'location',
+          'schemeName',
+          'zone',
+          'valveSize',
+          'meterStatus',
+          'status',
+          'remarks',
         ];
       case MapLayerType.manholes:
         return const [
@@ -1824,6 +1851,8 @@ class _MapCoreServicesState extends State<MapCoreServices> {
         return 'Washout';
       case MapLayerType.kiosks:
         return 'Kiosk';
+      case MapLayerType.hydrants:
+        return 'Hydrant';
       case MapLayerType.dormantMeters:
         return 'Dormant Meter';
       case MapLayerType.sewerLines:
@@ -2171,6 +2200,7 @@ class _MapCoreServicesState extends State<MapCoreServices> {
               'Water Tanks', _legendDot(_legendColor(MapLayerType.waterTanks))),
           MapEntry('Washouts', _legendDot(_legendColor(MapLayerType.washouts))),
           MapEntry('Kiosks', _legendDot(_legendColor(MapLayerType.kiosks))),
+          MapEntry('Hydrants', _legendDot(_legendColor(MapLayerType.hydrants))),
           MapEntry('Dormant Meters',
               _legendDot(_legendColor(MapLayerType.dormantMeters))),
           MapEntry('Manholes', _legendDot(_legendColor(MapLayerType.manholes))),
@@ -3187,7 +3217,7 @@ class _MapCoreServicesState extends State<MapCoreServices> {
 
     setState(() {
       _selectedCategory = cat;
-      _selectedSearchColumn = null;
+      _selectedSearchColumn = layer == MapLayerType.waterTanks ? 'name' : null;
       _searchError = null;
       _searchController.clear();
       _highlightedAssetKey = null;
@@ -3519,8 +3549,21 @@ class _MapCoreServicesState extends State<MapCoreServices> {
       case MapLayerType.kiosks:
         return const [
           _SearchColumn(value: 'name', label: 'Name'),
+          _SearchColumn(value: 'location', label: 'Location / Ward'),
           _SearchColumn(value: 'zone', label: 'Zone'),
           _SearchColumn(value: 'route', label: 'Route'),
+          _SearchColumn(value: 'meterStatus', label: 'Meter Status'),
+          _SearchColumn(value: 'status', label: 'Status'),
+        ];
+      case MapLayerType.hydrants:
+        return const [
+          _SearchColumn(value: 'name', label: 'Name'),
+          _SearchColumn(value: 'location', label: 'Location'),
+          _SearchColumn(value: 'schemeName', label: 'Scheme'),
+          _SearchColumn(value: 'zone', label: 'Zone'),
+          _SearchColumn(value: 'valveSize', label: 'Valve Size'),
+          _SearchColumn(value: 'meterStatus', label: 'Meter Status'),
+          _SearchColumn(value: 'status', label: 'Status'),
         ];
       case MapLayerType.dormantMeters:
         return const [
@@ -3566,6 +3609,8 @@ class _MapCoreServicesState extends State<MapCoreServices> {
         return BitmapDescriptor.hueRed;
       case MapLayerType.kiosks:
         return BitmapDescriptor.hueRose;
+      case MapLayerType.hydrants:
+        return BitmapDescriptor.hueAzure;
       case MapLayerType.dormantMeters:
         return BitmapDescriptor.hueViolet;
       case MapLayerType.sewerLines:
@@ -3589,6 +3634,8 @@ class _MapCoreServicesState extends State<MapCoreServices> {
         return const Color(0xFFF44336);
       case MapLayerType.kiosks:
         return const Color(0xFFE91E63);
+      case MapLayerType.hydrants:
+        return const Color(0xFF3F51B5);
       case MapLayerType.dormantMeters:
         return const Color(0xFF9C27B0);
       case MapLayerType.manholes:
@@ -3662,8 +3709,28 @@ class _MapCoreServicesState extends State<MapCoreServices> {
       }
 
       await _loadLayer(layer);
-      await _zoomToLayer(layer);
+      final loaded = _layerData[layer] ?? const <_MapFeature>[];
+      final filtered = _filterFeatures(
+        loaded,
+        _selectedSearchColumn!,
+        value,
+      );
+      if (!mounted) return;
+      setState(() {
+        _layerData[layer] = filtered;
+      });
       await _rebuildVisibleMarkers();
+      if (filtered.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'No ${_selectedCategory.toLowerCase()} found for ${_labelForKey(_selectedSearchColumn!)}: $value',
+            ),
+          ),
+        );
+      } else {
+        await _zoomToLayer(layer);
+      }
     } finally {
       if (mounted) {
         setState(() {

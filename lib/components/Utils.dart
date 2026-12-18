@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 String getUrl() {
-  // return "http://192.168.1.121:3003/api/";
+  return "http://192.168.1.121:3003/api/";
   // return "http://192.168.1.136:3003/api/";
-  return "https://api-utilitymanager.mawasco.co.ke/api/";
+  // return "https://api-utilitymanager.mawasco.co.ke/api/";
 }
 
 Map<String, dynamic> parseJwt(String token) {
@@ -131,6 +131,7 @@ List<String> getDMAs() {
     "Kiamucheru",
     "Kiamuthumbi",
     "Kiangai",
+    "Kianjogu",
     "Kiangi",
     "Kihayu",
     "Kimathi",
@@ -156,6 +157,7 @@ List<String> getDMAs() {
     "Mutiini",
     "N/A",
     "Ndiriti",
+    "Ngorano-Hiriga DMA",
     "Ngurumo",
     "Ragati",
     "Rititi",

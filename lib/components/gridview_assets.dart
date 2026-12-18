@@ -75,6 +75,15 @@ class _GridViewAssetsState extends State<GridViewAssets> {
                   )),
         );
         break;
+      case 'Hydrants':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => const DataCollectorsDialog(
+                    assetName: 'Hydrants',
+                  )),
+        );
+        break;
       case 'Kiosks':
         Navigator.push(
           context,

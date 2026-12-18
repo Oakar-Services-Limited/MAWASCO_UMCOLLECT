@@ -41,6 +41,10 @@ class _KiosksState extends State<Kiosks> {
   String name = '';
   String image = '#';
   String route = '';
+  String location = '';
+  String storageCapacity = '';
+  String meterStatus = '--Select--';
+  String kioskStatus = '--Select--';
   String zone = '';
   String remarks = '';
   String user = '';
@@ -132,6 +136,10 @@ class _KiosksState extends State<Kiosks> {
       kioskID = data[0]["id"] ?? "";
       name = data[0]["name"] ?? "";
       route = data[0]["route"] ?? "";
+      location = data[0]["location"] ?? "";
+      storageCapacity = data[0]["storageCapacity"] ?? "";
+      meterStatus = data[0]["meterStatus"] ?? "--Select--";
+      kioskStatus = data[0]["status"] ?? "--Select--";
       zone = data[0]["zone"] ?? "";
       remarks = data[0]["remarks"] ?? "";
       user = data[0]["userId"] ?? "";
@@ -254,6 +262,44 @@ class _KiosksState extends State<Kiosks> {
                     const SizedBox(height: 24),
                     MyTextInput(
                       lines: 1,
+                      value: location,
+                      type: TextInputType.text,
+                      onSubmit: (value) {
+                        setState(() {
+                          location = value;
+                        });
+                      },
+                      title: 'Location / Ward *',
+                    ),
+                    MyTextInput(
+                      lines: 1,
+                      value: storageCapacity,
+                      type: TextInputType.text,
+                      onSubmit: (value) {
+                        setState(() {
+                          storageCapacity = value;
+                        });
+                      },
+                      title: 'Storage Capacity *',
+                    ),
+                    MySelectInput(
+                      onSubmit: (value) => setState(() => meterStatus = value),
+                      list: const ['--Select--', 'Metered', 'Unmetered'],
+                      label: 'Meter Status *',
+                      value: meterStatus,
+                    ),
+                    MySelectInput(
+                      onSubmit: (value) => setState(() => kioskStatus = value),
+                      list: const [
+                        '--Select--',
+                        'Operational',
+                        'Not Operational'
+                      ],
+                      label: 'Status *',
+                      value: kioskStatus,
+                    ),
+                    MyTextInput(
+                      lines: 1,
                       value: route,
                       type: TextInputType.text,
                       onSubmit: (value) {
@@ -308,6 +354,10 @@ class _KiosksState extends State<Kiosks> {
                               name,
                               zone,
                               route,
+                              location,
+                              storageCapacity,
+                              meterStatus,
+                              kioskStatus,
                               remarks,
                               staffid,
                               editing);
@@ -532,6 +582,10 @@ Future<Message> submitData(
     String name,
     String zone,
     String route,
+    String location,
+    String storageCapacity,
+    String meterStatus,
+    String kioskStatus,
     String remarks,
     String staffid,
     String? editing) async {
@@ -542,6 +596,20 @@ Future<Message> submitData(
   if (myimage.isEmpty) {
     print("❌ Image missing");
     return Message(token: null, success: null, error: "Take Photo of Kiosk!");
+  }
+  if (location.trim().isEmpty) {
+    return Message(
+        token: null, success: null, error: "Enter Location / Ward!");
+  }
+  if (storageCapacity.trim().isEmpty) {
+    return Message(
+        token: null, success: null, error: "Enter Storage Capacity!");
+  }
+  if (meterStatus.isEmpty || meterStatus == '--Select--') {
+    return Message(token: null, success: null, error: "Select Meter Status!");
+  }
+  if (kioskStatus.isEmpty || kioskStatus == '--Select--') {
+    return Message(token: null, success: null, error: "Select Status!");
   }
 
   try {
@@ -560,6 +628,10 @@ Future<Message> submitData(
       'longitude': long,
       'name': name,
       'route': route,
+      'location': location,
+      'storageCapacity': storageCapacity,
+      'meterStatus': meterStatus,
+      'status': kioskStatus,
       'zone': zone,
       'remarks': remarks,
       'userId': staffid,

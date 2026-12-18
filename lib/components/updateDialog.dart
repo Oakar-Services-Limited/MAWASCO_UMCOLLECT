@@ -12,6 +12,7 @@ import 'package:um_collect/pages/Forms/Appurtenances.dart';
 import 'package:um_collect/pages/Forms/Boreholes.dart';
 import 'package:um_collect/pages/Forms/GritChamber.dart';
 import 'package:um_collect/pages/Forms/Kiosks.dart';
+import 'package:um_collect/pages/Forms/Hydrants.dart';
 import 'package:um_collect/pages/Forms/PointProjects.dart';
 import 'package:um_collect/pages/Forms/PumpingStations.dart';
 import 'package:um_collect/pages/Forms/SewerTreatment.dart';
@@ -157,6 +158,9 @@ class _DataCollectorsDialogState extends State<DataCollectorsDialog> {
         break;
       case 'Kiosks':
         searchItem = 'wt_kiosks';
+        break;
+      case 'Hydrants':
+        searchItem = 'wt_hydrants';
         break;
       default:
         searchItem = 'customers';
@@ -309,6 +313,12 @@ class _DataCollectorsDialogState extends State<DataCollectorsDialog> {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const Kiosks()),
+        );
+        break;
+      case 'Hydrants':
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const Hydrants()),
         );
         break;
       case 'Offtakes':
@@ -503,6 +513,12 @@ class _DataCollectorsDialogState extends State<DataCollectorsDialog> {
           MaterialPageRoute(builder: (_) => const Kiosks()),
         );
         break;
+      case 'Hydrants':
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const Hydrants()),
+        );
+        break;
       case 'Offtakes':
         Navigator.pushReplacement(
           context,
@@ -694,6 +710,11 @@ class _DataCollectorsDialogState extends State<DataCollectorsDialog> {
       case "Kiosks":
         setState(() {
           searchItem = "kiosks";
+        });
+        break;
+      case "Hydrants":
+        setState(() {
+          searchItem = "hydrants";
         });
         break;
       case "Dormant Meters":
